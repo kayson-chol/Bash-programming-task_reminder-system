@@ -1,0 +1,89 @@
+
+#!/bin/bash
+
+TASK_FILE="tasks.txt"
+
+# Function to display menu
+show_menu() {
+    echo "----------------------------"
+    echo "   DAILY TASK REMINDER"
+    echo "----------------------------"
+    echo "1. Add a Task"
+    echo "2. View Tasks"
+    echo "3. Remove Completed Task"
+    echo "4. Clear All Tasks"
+    echo "5. Exit"
+    echo "----------------------------"
+}
+
+# Function to add a task
+add_task() {
+    read -p "Enter your task: " task
+    if [ -n "$task" ]; then
+        echo "$task" >> "$TASK_FILE"
+        echo "Task added successfully!"
+    else
+        echo "No task entered."
+    fi
+}
+
+# Function to view tasks
+view_tasks() {
+    if [ -s "$TASK_FILE" ]; then
+        echo "Your Tasks:"
+        nl -w2 -s". " "$TASK_FILE"
+    else
+        echo "No tasks found."
+    fi
+}
+
+# Function to remove a task
+remove_task() {
+    view_tasks
+    if [ -s "$TASK_FILE" ]; then
+        read -p "Enter the task number to remove: " num
+        if [[ "$num" =~ ^[0-9]+$ ]]; then
+            sed -i "${num}d" "$TASK_FILE"
+            echo "Task removed."
+        else
+            echo "Invalid number."
+        fi
+    fi
+}
+
+# Function to clear all tasks
+clear_tasks() {
+    > "$TASK_FILE"
+    echo "All tasks cleared."
+}
+# If the script is run with --reminder, show tasks first
+if [[ "$1" == "--reminder" ]]; then
+    echo "----------------------------"
+    echo "YOUR TASK REMINDER"
+    echo "----------------------------"
+    view_tasks
+    echo ""
+fi
+
+# Main loop
+view_tasks() {
+    echo "Your tasks:"
+    # Display all tasks except the ones containing 'daily'
+    grep -v "daily" "$TASK_FILE"
+}
+while true; do
+    show_menu
+    read -p "Choose an option (1-5): " choice
+    case $choice in
+        1) add_task ;;
+        2) view_tasks ;;
+        3) remove_task ;;
+        4) clear_tasks ;;
+        5) echo "Goodbye!"; exit 0 ;;
+        *) echo "Invalid choice, please try again." ;;
+    esac
+    echo ""
+done
+
+
+
